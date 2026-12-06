@@ -3,6 +3,8 @@ import {
   db,
   addTransactionSynced,
   deleteTransactionSynced,
+  deleteCustomerSynced,
+  getLocalDateString,
   type Customer,
   type Transaction,
   type TransactionType
@@ -12,7 +14,8 @@ import { generateCustomerStatementPDF } from '../utils/pdfGenerator';
 
 interface CustomerProfileViewProps {
   customerId: number;
-  merchantId: string;
+  ownerUid: string;
+  merchantName: string;
   onBack: () => void;
   onOpenTransactionModal: (type: TransactionType, customerId: number) => void;
   onEditCustomer: (customer: Customer) => void;
@@ -21,7 +24,8 @@ interface CustomerProfileViewProps {
 
 export const CustomerProfileView: React.FC<CustomerProfileViewProps> = ({
   customerId,
-  merchantId,
+  ownerUid,
+  merchantName,
   onBack,
   onOpenTransactionModal,
   onEditCustomer,
@@ -32,16 +36,23 @@ export const CustomerProfileView: React.FC<CustomerProfileViewProps> = ({
   const [isExportingPDF, setIsExportingPDF] = useState(false);
 
   const customer = useLiveQuery(
-    () => db.customers.get(customerId),
-    [customerId]
+    async () => {
+      const c = await db.customers.get(customerId);
+      return c && c.ownerUid === ownerUid && !c.deletedAt ? c : undefined;
+    },
+    [customerId, ownerUid]
   );
 
   const transactions = useLiveQuery(
     async () => {
-      const list = await db.transactions.where({ customerId }).toArray();
+      const list = await db.transactions
+        .where('ownerUid')
+        .equals(ownerUid)
+        .filter((t) => t.customerId === customerId && !t.deletedAt)
+        .toArray();
       return list.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
     },
-    [customerId]
+    [customerId, ownerUid]
   );
 
   if (!customer) {
@@ -90,7 +101,7 @@ export const CustomerProfileView: React.FC<CustomerProfileViewProps> = ({
     const formattedBalance = Math.abs(netBalance).toLocaleString('en-IN');
     let message = '';
     if (netBalance > 0) {
-      message = `Dear ${customer.name}, your outstanding balance with Digital Khata is ₹${formattedBalance}. Please settle at your earliest convenience. Thank you!`;
+      message = `Dear ${customer.name}, your outstanding balance with ${merchantName || 'Digital Khata'} is ₹${formattedBalance}. Please settle at your earliest convenience. Thank you!`;
     } else if (netBalance < 0) {
       message = `Dear ${customer.name}, we have an advance balance of ₹${formattedBalance} recorded for you. Thank you!`;
     } else {
@@ -105,7 +116,7 @@ export const CustomerProfileView: React.FC<CustomerProfileViewProps> = ({
   const handleExportPDF = async () => {
     try {
       setIsExportingPDF(true);
-      const res = await generateCustomerStatementPDF(customer, transactions || [], 'Digital Khata');
+      const res = await generateCustomerStatementPDF(customer, transactions || [], merchantName || 'Digital Khata');
       if (!res.success && res.message) {
         alert(res.message);
       }
@@ -120,8 +131,19 @@ export const CustomerProfileView: React.FC<CustomerProfileViewProps> = ({
   const handleDeleteTransaction = async (id?: number) => {
     if (!id) return;
     if (window.confirm('Delete this transaction record?')) {
-      await deleteTransactionSynced(merchantId, id);
+      await deleteTransactionSynced(ownerUid, id);
     }
+  };
+
+  const handleDeleteCustomer = async () => {
+    if (!customer?.id) return;
+    const count = transactions?.length || 0;
+    const ok = window.confirm(
+      `Remove "${customer.name}" and all ${count} transaction(s)?\n\nThis will delete the full profile across all your synced devices.`
+    );
+    if (!ok) return;
+    await deleteCustomerSynced(ownerUid, customer.id);
+    onBack();
   };
 
   const handleSettleFullBalance = async () => {
@@ -132,11 +154,11 @@ export const CustomerProfileView: React.FC<CustomerProfileViewProps> = ({
     
     if (window.confirm(confirmText)) {
       const now = new Date();
-      await addTransactionSynced(merchantId, {
+      await addTransactionSynced(ownerUid, {
         customerId,
         type: netBalance > 0 ? 'GOT' : 'GAVE',
         amount: Math.abs(netBalance),
-        date: now.toISOString().split('T')[0],
+        date: getLocalDateString(now),
         time: now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
         paymentMode: 'Cash',
         notes: 'Full balance settled',
@@ -172,7 +194,7 @@ export const CustomerProfileView: React.FC<CustomerProfileViewProps> = ({
               </div>
               <div className="flex flex-col min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <h1 className="text-sm font-bold text-white truncate max-w-[150px]">
+                  <h1 className="text-sm font-bold text-white truncate max-w-[125px]">
                     {customer.name}
                   </h1>
                   <button
@@ -211,6 +233,16 @@ export const CustomerProfileView: React.FC<CustomerProfileViewProps> = ({
             >
               <span className="material-symbols-outlined text-[15px] text-emerald-400">send</span>
               <span>{copiedReminder ? 'Copied!' : 'Remind'}</span>
+            </button>
+
+            <button
+              onClick={handleDeleteCustomer}
+              aria-label="Remove Full Profile"
+              className="w-7 h-7 rounded-full bg-red-950/40 border border-red-800/50 hover:bg-red-900/50 flex items-center justify-center text-red-400 hover:text-red-300 transition-colors cursor-pointer"
+              title="Remove Full Profile & All Entries"
+              type="button"
+            >
+              <span className="material-symbols-outlined text-[15px]">delete</span>
             </button>
           </div>
         </div>

@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#07080b" />
+      <stop offset="100%" stop-color="#040507" />
+    </linearGradient>
+    <linearGradient id="netCardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#191012" />
+      <stop offset="100%" stop-color="#111318" />
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="560" rx="22" fill="url(#bg2)" stroke="#27272a" stroke-width="1.5" />
+  <text x="600" y="42" text-anchor="middle" fill="#f4f4f5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="700">
+    Application Screens Preview
+  </text>
+  <text x="600" y="64" text-anchor="middle" fill="#71717a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13">
+    Dark OLED Mobile-First UI • Built for Web, PWA &amp; Android APK
+  </text>
+
+  <!-- PHONE 1: SIGN IN / CREATE ACCOUNT -->
+  <g transform="translate(80, 90)">
+    <rect width="310" height="430" rx="28" fill="#050507" stroke="#3f3f46" stroke-width="2" />
+    <rect x="115" y="12" width="80" height="6" rx="3" fill="#27272a" />
+    <text x="155" y="46" text-anchor="middle" fill="#10B981" font-family="-apple-system, sans-serif" font-size="10" font-weight="700" letter-spacing="1.2">1. MULTI-DEVICE AUTH</text>
+    <text x="155" y="76" text-anchor="middle" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="20" font-weight="800">Digital Khata</text>
+    <text x="155" y="96" text-anchor="middle" fill="#a1a1aa" font-family="-apple-system, sans-serif" font-size="10.5">Same Username &amp; Password syncs all devices</text>
+
+    <rect x="20" y="114" width="270" height="276" rx="16" fill="#111318" stroke="#27272a" />
+    <!-- Mode Tabs -->
+    <rect x="34" y="128" width="242" height="32" rx="9" fill="#09090b" stroke="#27272a" />
+    <rect x="37" y="131" width="117" height="26" rx="7" fill="#ffffff" />
+    <text x="95" y="148" text-anchor="middle" fill="#09090b" font-family="-apple-system, sans-serif" font-size="11" font-weight="700">Sign In</text>
+    <text x="215" y="148" text-anchor="middle" fill="#a1a1aa" font-family="-apple-system, sans-serif" font-size="11" font-weight="600">Create Account</text>
+
+    <text x="34" y="182" fill="#d4d4d8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600">Username, Phone or Email</text>
+    <rect x="34" y="190" width="242" height="36" rx="10" fill="#09090b" stroke="#27272a" />
+    <text x="48" y="212" fill="#e4e4e7" font-family="-apple-system, sans-serif" font-size="11.5">patel_kirana</text>
+
+    <text x="34" y="248" fill="#d4d4d8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600">Password (min. 6 characters)</text>
+    <rect x="34" y="256" width="242" height="36" rx="10" fill="#09090b" stroke="#27272a" />
+    <text x="48" y="278" fill="#e4e4e7" font-family="-apple-system, sans-serif" font-size="13">••••••••</text>
+
+    <rect x="34" y="314" width="242" height="38" rx="10" fill="#ffffff" />
+    <text x="155" y="337" text-anchor="middle" fill="#09090b" font-family="-apple-system, sans-serif" font-size="12" font-weight="700">Sign In to Khata →</text>
+
+    <rect x="62" y="364" width="186" height="18" rx="9" fill="#052e16" stroke="#065f46" />
+    <text x="155" y="376" text-anchor="middle" fill="#34d399" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="600">Firebase Auth • Cloud Synced</text>
+  </g>
+
+  <!-- PHONE 2: DASHBOARD & NET LEDGER -->
+  <g transform="translate(445, 90)">
+    <rect width="310" height="430" rx="28" fill="#000000" stroke="#10B981" stroke-opacity="0.65" stroke-width="2" />
+    <rect x="115" y="12" width="80" height="6" rx="3" fill="#27272a" />
+    <!-- Top App Header -->
+    <rect x="18" y="28" width="28" height="28" rx="8" fill="#18181b" stroke="#27272a" />
+    <text x="32" y="46" text-anchor="middle" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="11" font-weight="800">DK</text>
+    <text x="54" y="39" fill="#f4f4f5" font-family="-apple-system, sans-serif" font-size="12" font-weight="700">Patel Kirana</text>
+    <circle cx="58" cy="51" r="3" fill="#10B981" />
+    <text x="66" y="54" fill="#a1a1aa" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="600">Cloud Synced</text>
+
+    <rect x="228" y="31" width="64" height="22" rx="11" fill="#ffffff" />
+    <text x="260" y="45" text-anchor="middle" fill="#000000" font-family="-apple-system, sans-serif" font-size="10" font-weight="700">+ Party</text>
+
+    <!-- Net Ledger Card -->
+    <rect x="18" y="70" width="274" height="142" rx="16" fill="url(#netCardGrad)" stroke="#ef4444" stroke-opacity="0.35" />
+    <text x="30" y="90" fill="#a1a1aa" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">NET LEDGER POSITION</text>
+    <text x="30" y="120" fill="#f87171" font-family="-apple-system, sans-serif" font-size="24" font-weight="800">-₹ 14,500</text>
+    <rect x="30" y="132" width="250" height="5" rx="2.5" fill="#18181b" />
+    <rect x="30" y="132" width="165" height="5" rx="2.5" fill="#ef4444" />
+    <rect x="195" y="132" width="85" height="5" rx="2.5" fill="#10B981" />
+
+    <rect x="30" y="148" width="120" height="50" rx="10" fill="#09090b" stroke="#27272a" />
+    <text x="40" y="165" fill="#f87171" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="600">(-) Total GAVE</text>
+    <text x="40" y="185" fill="#f87171" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="800">-₹ 22,000</text>
+
+    <rect x="160" y="148" width="120" height="50" rx="10" fill="#09090b" stroke="#27272a" />
+    <text x="170" y="165" fill="#34d399" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="600">(+) Total GOT</text>
+    <text x="170" y="185" fill="#34d399" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="800">+₹ 7,500</text>
+
+    <!-- Transaction Feed -->
+    <text x="20" y="232" fill="#e4e4e7" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">Today • Daily Activity</text>
+    <rect x="18" y="242" width="274" height="50" rx="14" fill="#121215" stroke="#27272a" />
+    <circle cx="40" cy="267" r="14" fill="#27272a" />
+    <text x="40" y="271" text-anchor="middle" fill="#f4f4f5" font-family="-apple-system, sans-serif" font-size="10" font-weight="700">DP</text>
+    <text x="62" y="262" fill="#f4f4f5" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="700">Dharmesh Patel</text>
+    <text x="62" y="278" fill="#a1a1aa" font-family="-apple-system, sans-serif" font-size="9.5">Grocery supplies • Cash</text>
+    <text x="278" y="271" text-anchor="end" fill="#f87171" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="800">-₹ 8,500</text>
+
+    <rect x="18" y="300" width="274" height="50" rx="14" fill="#121215" stroke="#27272a" />
+    <circle cx="40" cy="325" r="14" fill="#27272a" />
+    <text x="40" y="329" text-anchor="middle" fill="#f4f4f5" font-family="-apple-system, sans-serif" font-size="10" font-weight="700">RS</text>
+    <text x="62" y="320" fill="#f4f4f5" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="700">Ramesh Shah</text>
+    <text x="62" y="336" fill="#a1a1aa" font-family="-apple-system, sans-serif" font-size="9.5">UPI settlement • Today</text>
+    <text x="278" y="329" text-anchor="end" fill="#34d399" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="800">+₹ 5,000</text>
+
+    <!-- Bottom Gave/Got Action Buttons -->
+    <rect x="18" y="366" width="132" height="38" rx="12" fill="#dc2626" />
+    <text x="84" y="389" text-anchor="middle" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="11" font-weight="800">↑ ₹ GAVE</text>
+    <rect x="160" y="366" width="132" height="38" rx="12" fill="#059669" />
+    <text x="226" y="389" text-anchor="middle" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="11" font-weight="800">↓ ₹ GOT</text>
+  </g>
+
+  <!-- PHONE 3: CUSTOMER PROFILE, PDF & FULL DELETE -->
+  <g transform="translate(810, 90)">
+    <rect width="310" height="430" rx="28" fill="#000000" stroke="#3f3f46" stroke-width="2" />
+    <rect x="115" y="12" width="80" height="6" rx="3" fill="#27272a" />
+
+    <!-- Header -->
+    <text x="24" y="45" fill="#e4e4e7" font-family="-apple-system, sans-serif" font-size="12" font-weight="700">← Dharmesh Patel</text>
+    <rect x="172" y="30" width="44" height="22" rx="11" fill="#18181b" stroke="#27272a" />
+    <text x="194" y="44" text-anchor="middle" fill="#34d399" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">PDF</text>
+    <rect x="222" y="30" width="44" height="22" rx="11" fill="#18181b" stroke="#27272a" />
+    <text x="244" y="44" text-anchor="middle" fill="#e4e4e7" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">Remind</text>
+    <circle cx="282" cy="41" r="11" fill="#450a0a" stroke="#991b1b" />
+    <text x="282" y="45" text-anchor="middle" fill="#f87171" font-family="-apple-system, sans-serif" font-size="10" font-weight="700">✕</text>
+
+    <!-- Customer Balance Card -->
+    <rect x="18" y="68" width="274" height="106" rx="16" fill="#111318" stroke="#27272a" />
+    <text x="30" y="88" fill="#a1a1aa" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">CUSTOMER BALANCE POSITION</text>
+    <text x="30" y="116" fill="#f87171" font-family="-apple-system, sans-serif" font-size="22" font-weight="800">-₹ 6,500</text>
+    <rect x="148" y="99" width="112" height="20" rx="10" fill="#450a0a" stroke="#7f1d1d" />
+    <text x="204" y="112" text-anchor="middle" fill="#f87171" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700">GAVE (उधार दिया)</text>
+
+    <text x="30" y="156" fill="#a1a1aa" font-family="-apple-system, sans-serif" font-size="10">Given: ₹8,500 • Got: ₹2,000</text>
+    <rect x="206" y="140" width="74" height="24" rx="8" fill="#27272a" />
+    <text x="243" y="156" text-anchor="middle" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="10" font-weight="700">Settle All</text>
+
+    <!-- Running Balance Ledger -->
+    <text x="20" y="198" fill="#e4e4e7" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">Ledger Transactions (2)</text>
+    <rect x="18" y="210" width="274" height="62" rx="14" fill="#121215" stroke="#27272a" />
+    <text x="32" y="232" fill="#f4f4f5" font-family="-apple-system, sans-serif" font-size="11" font-weight="700">You Got (Payment)</text>
+    <text x="32" y="248" fill="#a1a1aa" font-family="-apple-system, sans-serif" font-size="9.5">UPI Payment • Bal: ₹6,500</text>
+    <text x="278" y="238" text-anchor="end" fill="#34d399" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="800">+₹ 2,000</text>
+
+    <rect x="18" y="280" width="274" height="62" rx="14" fill="#121215" stroke="#27272a" />
+    <text x="32" y="302" fill="#f4f4f5" font-family="-apple-system, sans-serif" font-size="11" font-weight="700">You Gave (Udhaar)</text>
+    <text x="32" y="318" fill="#a1a1aa" font-family="-apple-system, sans-serif" font-size="9.5">Supplies • Bal: ₹8,500</text>
+    <text x="278" y="308" text-anchor="end" fill="#f87171" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="800">-₹ 8,500</text>
+
+    <!-- Remove Full Profile pill -->
+    <rect x="18" y="366" width="274" height="38" rx="12" fill="#450a0a" fill-opacity="0.55" stroke="#991b1b" />
+    <text x="155" y="389" text-anchor="middle" fill="#f87171" font-family="-apple-system, sans-serif" font-size="11" font-weight="700">🗑 Remove Full Profile &amp; All Entries</text>
+  </g>
+</svg>

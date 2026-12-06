@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#050507" />
+      <stop offset="50%" stop-color="#0b1014" />
+      <stop offset="100%" stop-color="#050507" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="340" rx="22" fill="url(#bg3)" stroke="#27272a" stroke-width="1.5" />
+
+  <text x="600" y="42" text-anchor="middle" fill="#ffffff" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="700">
+    Real-Time Multi-Device Sync Architecture
+  </text>
+  <text x="600" y="64" text-anchor="middle" fill="#a1a1aa" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12.5">
+    Same Username / Email &amp; Password → UID-Scoped Firestore + Offline Dexie Outbox &amp; Tombstones
+  </text>
+
+  <!-- Device A -->
+  <rect x="46" y="102" width="240" height="175" rx="18" fill="#111318" stroke="#3f3f46" stroke-width="1.5" />
+  <text x="166" y="134" text-anchor="middle" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="15" font-weight="700">📱 Device A (Android / Web)</text>
+  <rect x="68" y="152" width="196" height="44" rx="10" fill="#09090b" stroke="#27272a" />
+  <text x="166" y="171" text-anchor="middle" fill="#e4e4e7" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600">Dexie.js (IndexedDB v3)</text>
+  <text x="166" y="187" text-anchor="middle" fill="#34d399" font-family="-apple-system, sans-serif" font-size="10">ownerUid • syncState • deletedAt</text>
+  <rect x="68" y="208" width="196" height="46" rx="10" fill="#052e16" fill-opacity="0.45" stroke="#065f46" />
+  <text x="166" y="227" text-anchor="middle" fill="#34d399" font-family="-apple-system, sans-serif" font-size="11" font-weight="700">Instant Offline Writes</text>
+  <text x="166" y="243" text-anchor="middle" fill="#a7f3d0" font-family="-apple-system, sans-serif" font-size="10">Auto-retries when back online</text>
+
+  <!-- Arrow Left -> Center -->
+  <line x1="296" y1="190" x2="412" y2="190" stroke="#10B981" stroke-width="2.5" stroke-dasharray="6,4" />
+  <polygon points="410,183 424,190 410,197" fill="#10B981" />
+  <polygon points="304,183 290,190 304,197" fill="#10B981" />
+  <text x="357" y="176" text-anchor="middle" fill="#34d399" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">Batch Push</text>
+  <text x="357" y="210" text-anchor="middle" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">onSnapshot</text>
+
+  <!-- Center Firebase -->
+  <rect x="430" y="92" width="340" height="196" rx="20" fill="#111318" stroke="#10B981" stroke-width="1.8" />
+  <rect x="520" y="108" width="160" height="24" rx="12" fill="#052e16" stroke="#065f46" />
+  <text x="600" y="124" text-anchor="middle" fill="#34d399" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">FIREBASE CLOUD</text>
+
+  <rect x="452" y="144" width="296" height="54" rx="12" fill="#09090b" stroke="#27272a" />
+  <text x="600" y="166" text-anchor="middle" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="700">Firebase Authentication</text>
+  <text x="600" y="185" text-anchor="middle" fill="#a1a1aa" font-family="-apple-system, sans-serif" font-size="10.5">Maps Username / Email + Password → Unique UID</text>
+
+  <rect x="452" y="208" width="296" height="62" rx="12" fill="#09090b" stroke="#27272a" />
+  <text x="600" y="229" text-anchor="middle" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="700">Cloud Firestore (Security Rules)</text>
+  <text x="600" y="246" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10.5">users/{uid}/customers &amp; transactions</text>
+  <text x="600" y="261" text-anchor="middle" fill="#71717a" font-family="-apple-system, sans-serif" font-size="9.5">request.auth.uid == userId enforced</text>
+
+  <!-- Arrow Center -> Right -->
+  <line x1="782" y1="190" x2="898" y2="190" stroke="#10B981" stroke-width="2.5" stroke-dasharray="6,4" />
+  <polygon points="896,183 910,190 896,197" fill="#10B981" />
+  <polygon points="790,183 776,190 790,197" fill="#10B981" />
+  <text x="843" y="176" text-anchor="middle" fill="#34d399" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">Real-Time</text>
+  <text x="843" y="210" text-anchor="middle" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="700">2-Way Sync</text>
+
+  <!-- Device B -->
+  <rect x="914" y="102" width="240" height="175" rx="18" fill="#111318" stroke="#3f3f46" stroke-width="1.5" />
+  <text x="1034" y="134" text-anchor="middle" fill="#ffffff" font-family="-apple-system, sans-serif" font-size="15" font-weight="700">💻 Device B (Desktop / Phone)</text>
+  <rect x="936" y="152" width="196" height="44" rx="10" fill="#09090b" stroke="#27272a" />
+  <text x="1034" y="171" text-anchor="middle" fill="#e4e4e7" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600">Dexie.js (IndexedDB v3)</text>
+  <text x="1034" y="187" text-anchor="middle" fill="#34d399" font-family="-apple-system, sans-serif" font-size="10">Timestamp merge • Zero zombies</text>
+  <rect x="936" y="208" width="196" height="46" rx="10" fill="#0c4a6e" fill-opacity="0.35" stroke="#0369a1" />
+  <text x="1034" y="227" text-anchor="middle" fill="#38bdf8" font-family="-apple-system, sans-serif" font-size="11" font-weight="700">Live UI Updates</text>
+  <text x="1034" y="243" text-anchor="middle" fill="#bae6fd" font-family="-apple-system, sans-serif" font-size="10">Same credentials = identical ledger</text>
+
+  <!-- Bottom Note -->
+  <text x="600" y="316" text-anchor="middle" fill="#71717a" font-family="-apple-system, sans-serif" font-size="11.5">
+    Includes account isolation on logout, collision-resistant monotonic IDs, and automatic online queue flushing.
+  </text>
+</svg>

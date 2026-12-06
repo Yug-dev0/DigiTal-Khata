@@ -3,6 +3,7 @@ import {
   addTransactionSynced,
   updateTransactionSynced,
   updateCustomerSynced,
+  getLocalDateString,
   type Customer,
   type Transaction,
   type TransactionType
@@ -10,7 +11,7 @@ import {
 
 interface TransactionModalProps {
   isOpen: boolean;
-  merchantId: string;
+  ownerUid: string;
   onClose: () => void;
   defaultType?: TransactionType;
   defaultCustomerId?: number | null;
@@ -22,7 +23,7 @@ interface TransactionModalProps {
 
 export const TransactionModal: React.FC<TransactionModalProps> = ({
   isOpen,
-  merchantId,
+  ownerUid,
   onClose,
   defaultType = 'GAVE',
   defaultCustomerId = null,
@@ -55,7 +56,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         setCustomerId(defaultCustomerId || (customers[0]?.id ?? ''));
         setAmount('');
         const now = new Date();
-        setDate(now.toISOString().split('T')[0]);
+        setDate(getLocalDateString(now));
         setTime(now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }));
         setPaymentMode('Cash');
         setNotes('');
@@ -74,10 +75,10 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     if (!dStr) return '';
     try {
       const d = new Date(dStr + 'T00:00:00');
-      const today = new Date().toISOString().split('T')[0];
+      const today = getLocalDateString();
       const yesterday = new Date();
       yesterday.setDate(yesterday.getDate() - 1);
-      const yestStr = yesterday.toISOString().split('T')[0];
+      const yestStr = getLocalDateString(yesterday);
 
       const dayName = d.toLocaleDateString('en-US', { weekday: 'short' });
       const formatted = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -102,7 +103,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
 
       if (initialData?.id) {
         // UPDATE existing transaction synced with cloud
-        await updateTransactionSynced(merchantId, initialData.id, {
+        await updateTransactionSynced(ownerUid, initialData.id, {
           customerId: Number(customerId),
           type,
           amount: numAmount,
@@ -115,7 +116,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       } else {
         // CREATE new transaction synced with cloud
         const createdAt = new Date().toISOString();
-        await addTransactionSynced(merchantId, {
+        await addTransactionSynced(ownerUid, {
           customerId: Number(customerId),
           type,
           amount: numAmount,
@@ -129,7 +130,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       }
 
       // Update customer updated timestamp synced with cloud
-      await updateCustomerSynced(merchantId, Number(customerId), {
+      await updateCustomerSynced(ownerUid, Number(customerId), {
         updatedAt: new Date().toISOString()
       });
 

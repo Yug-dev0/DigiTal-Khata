@@ -56,13 +56,27 @@ jobs:
         uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/heads/main') || startsWith(github.ref, 'refs/heads/master')
         with:
-          tag_name: v1.0.0-${{ github.run_number }}
-          name: "Digital Khata Android App v1.0.${{ github.run_number }}"
+          tag_name: v1.1.${{ github.run_number }}
+          name: "Digital Khata v1.1.${{ github.run_number }} (Multi-Device Sync)"
+          generate_release_notes: true
           body: |
-            ### 📱 Digital Khata Android App
-            - **Build Number**: ${{ github.run_number }}
-            - **Commit**: ${{ github.sha }}
-            - **Download**: Click `app-debug.apk` below to install directly on your Android phone.
+            ## 📱 Digital Khata — Android App Release (`v1.1.${{ github.run_number }}`)
+
+            ### ✨ Highlights
+            - **Real-Time Multi-Device Cloud Sync**: Sign in with the same Username/Email & Password across Web and Android to keep your ledger synchronized via Firebase Auth & Cloud Firestore.
+            - **Offline-First Reliability**: Queues offline entries/edits in IndexedDB and syncs automatically when reconnected, with tombstone deletion tracking (deleted records stay deleted).
+            - **Remove Full Customer Profile**: Delete an entire party profile and all associated entries cleanly across all synced devices.
+            - **PDF Statements & Day-Books**: Export formal A4 Customer Ledger PDFs and Date-Wise Daily Day-Book PDFs directly from your phone.
+            - **Local Timezone Accuracy & JSON Backup**: Fixed local-date handling and added UID-scoped JSON backup/restore.
+
+            ### 📥 How to Install on Android
+            1. Download **`app-debug.apk`** from the **Assets** section below.
+            2. Open the downloaded `.apk` on your Android device (enable *Install from unknown sources* if prompted).
+            3. Sign in or create an account with your Username/Email & Password (6+ characters) to sync with your other devices.
+
+            ---
+            - **Build Number**: `#${{ github.run_number }}`
+            - **Commit**: `${{ github.sha }}`
           files: |
             android/app/build/outputs/apk/debug/app-debug.apk
         env:

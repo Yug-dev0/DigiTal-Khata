@@ -1,5 +1,16 @@
 import React, { useState, useMemo } from 'react';
-import { db, restoreDatabaseFromJSON, forceFullSync, type Customer, type Transaction, type TransactionType } from '../db';
+import {
+  getActiveCustomers,
+  getActiveTransactions,
+  getPendingSyncCount,
+  getLocalDateString,
+  restoreDatabaseFromJSON,
+  forceFullSync,
+  type Customer,
+  type Transaction,
+  type TransactionType
+} from '../db';
+import { type CloudSyncStatus } from '../db/firebase';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
@@ -7,8 +18,11 @@ import { Share } from '@capacitor/share';
 import { generateDailyDayBookPDF } from '../utils/pdfGenerator';
 
 interface DashboardProps {
-  merchantId: string;
-  syncStatus?: 'connected' | 'syncing' | 'offline';
+  ownerUid: string;
+  merchantName: string;
+  accountLabel: string;
+  syncStatus?: CloudSyncStatus;
+  syncError?: string | null;
   onLogout: () => void;
   onSelectCustomer: (customerId: number) => void;
   onOpenAddCustomer: () => void;
@@ -17,8 +31,11 @@ interface DashboardProps {
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({
-  merchantId,
+  ownerUid,
+  merchantName,
+  accountLabel,
   syncStatus = 'connected',
+  syncError = null,
   onLogout,
   onSelectCustomer,
   onOpenAddCustomer,
@@ -31,16 +48,16 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [isSyncingCloud, setIsSyncingCloud] = useState(false);
   const [isExportingDayPDF, setIsExportingDayPDF] = useState<string | null>(null);
-  const [selectedReportDate, setSelectedReportDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
+  const [selectedReportDate, setSelectedReportDate] = useState<string>(() => getLocalDateString());
   const [dateFilterMode, setDateFilterMode] = useState<'ALL' | 'TODAY' | 'YESTERDAY' | 'CUSTOM'>('ALL');
-  const [customDate, setCustomDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
+  const [customDate, setCustomDate] = useState<string>(() => getLocalDateString());
   const [dateSortOrder, setDateSortOrder] = useState<'DESC' | 'ASC'>('DESC');
 
   const handleForceSync = async () => {
     setIsSyncingCloud(true);
     try {
-      const res = await forceFullSync(merchantId);
-      alert(`Cloud sync complete!\nStore Account: "${merchantId}"\nSynced: ${res.customers} parties, ${res.transactions} transactions.`);
+      const res = await forceFullSync(ownerUid);
+      alert(`Cloud sync complete!\nAccount: "${merchantName}"\nSynced: ${res.customers} parties, ${res.transactions} transactions.`);
     } catch (e) {
       alert(`Cloud sync error: ${e instanceof Error ? e.message : 'Please check internet and Firestore rules.'}`);
     } finally {
@@ -57,7 +74,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
         dateStr,
         dayTxns,
         customerMap,
-        merchantId || 'Digital Khata'
+        merchantName || 'Digital Khata'
       );
       if (!res.success && res.message) {
         alert(res.message);
@@ -70,9 +87,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
     }
   };
 
-  // Fetch all customers & transactions reactively
-  const customers = useLiveQuery(() => db.customers.toArray()) || [];
-  const transactions = useLiveQuery(() => db.transactions.toArray()) || [];
+  // Fetch all active customers & transactions scoped to this authenticated account
+  const customers = useLiveQuery(() => getActiveCustomers(ownerUid), [ownerUid]) || [];
+  const transactions = useLiveQuery(() => getActiveTransactions(ownerUid), [ownerUid]) || [];
+  const pendingSyncCount = useLiveQuery(() => getPendingSyncCount(ownerUid), [ownerUid]) || 0;
 
   // Customer map for quick lookup
   const customerMap = useMemo(() => {
@@ -125,12 +143,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
     };
   }, [transactions]);
 
-  // Date helpers
-  const todayStr = useMemo(() => new Date().toISOString().split('T')[0], []);
+  // Date helpers (local timezone)
+  const todayStr = useMemo(() => getLocalDateString(), []);
   const yesterdayStr = useMemo(() => {
     const d = new Date();
     d.setDate(d.getDate() - 1);
-    return d.toISOString().split('T')[0];
+    return getLocalDateString(d);
   }, []);
 
   const todayTxns = useMemo(() => {
@@ -226,7 +244,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const handleDownloadDaySheet = async () => {
     const backupData = {
       store: 'Digital Khata',
-      merchantId,
+      merchantName,
+      accountLabel,
       exportDate: new Date().toISOString(),
       totalGave,
       totalGot,
@@ -292,25 +311,33 @@ export const Dashboard: React.FC<DashboardProps> = ({
               <div className="flex flex-col min-w-0">
                 <div className="flex items-center gap-1">
                   <span className="text-sm font-bold text-zinc-100 truncate max-w-[140px]">
-                    {merchantId || 'Digital Khata'}
+                    {merchantName || 'Digital Khata'}
                   </span>
                   <span className="material-symbols-outlined text-zinc-400 text-[18px]">expand_more</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${
-                      syncStatus === 'connected'
+                      syncStatus === 'error'
+                        ? 'bg-red-500'
+                        : syncStatus === 'syncing' || isSyncingCloud
+                        ? 'bg-amber-400 animate-pulse'
+                        : syncStatus === 'connected'
                         ? 'bg-emerald-400 animate-pulse'
-                        : syncStatus === 'syncing'
-                        ? 'bg-amber-400 animate-spin'
                         : 'bg-zinc-500'
                     }`}
                   ></span>
-                  <span className="text-[11px] text-zinc-400 font-medium">
-                    {syncStatus === 'connected'
-                      ? 'Cloud Synced'
-                      : syncStatus === 'syncing'
+                  <span className={`text-[11px] font-medium ${syncStatus === 'error' ? 'text-red-400' : 'text-zinc-400'}`}>
+                    {syncStatus === 'error'
+                      ? 'Sync Error'
+                      : syncStatus === 'syncing' || isSyncingCloud
                       ? 'Syncing...'
+                      : syncStatus === 'connected'
+                      ? pendingSyncCount > 0
+                        ? `Syncing (${pendingSyncCount})...`
+                        : 'Cloud Synced'
+                      : pendingSyncCount > 0
+                      ? `Offline (${pendingSyncCount} queued)`
                       : 'Offline Mode'}
                   </span>
                 </div>
@@ -345,8 +372,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
               {showProfileMenu && (
                 <div className="absolute right-0 mt-2 w-52 rounded-2xl bg-[#18181b] border border-[#27272a] shadow-2xl py-1.5 z-50 animate-fadeIn">
                   <div className="px-3.5 py-2 border-b border-[#27272a]">
-                    <p className="text-xs font-bold text-white truncate">{merchantId}</p>
-                    <p className="text-[10px] text-emerald-400 font-semibold uppercase tracking-wide">Enterprise Merchant</p>
+                    <p className="text-xs font-bold text-white truncate">{merchantName}</p>
+                    <p className="text-[10px] text-zinc-400 truncate">{accountLabel}</p>
+                    <p className="text-[10px] text-emerald-400 font-semibold uppercase tracking-wide mt-0.5">Synced Cloud Account</p>
                   </div>
                   <button
                     onClick={() => {
@@ -398,6 +426,25 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
       {/* Main Container */}
       <main className="flex-1 w-full px-4 pt-3 pb-36">
+        {syncStatus === 'error' && syncError && (
+          <div className="mb-3 p-3 rounded-2xl bg-red-950/50 border border-red-800/70 text-red-200 text-xs flex items-start justify-between gap-2">
+            <div className="flex items-start gap-2">
+              <span className="material-symbols-outlined text-[17px] text-red-400 shrink-0 mt-0.5">cloud_off</span>
+              <div>
+                <p className="font-bold text-red-300">Cloud Sync Blocked</p>
+                <p className="text-[11px] text-red-200/90 mt-0.5 leading-relaxed">{syncError}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleForceSync}
+              disabled={isSyncingCloud}
+              className="px-2.5 py-1 rounded-lg bg-red-900/70 hover:bg-red-800 text-[11px] font-semibold text-white shrink-0 cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
+        )}
         <div className="flex flex-col w-full text-zinc-100">
           
           {/* Sub-Header: Date / Quick Add */}
@@ -1127,10 +1174,51 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 <div className="flex items-center justify-between pb-2.5 border-b border-[#27272a]">
                   <div>
                     <h3 className="text-xs font-bold text-white">Merchant Account</h3>
-                    <p className="text-[11px] text-zinc-400">{merchantId}</p>
+                    <p className="text-[11px] text-zinc-300">{merchantName}</p>
+                    {accountLabel && (
+                      <p className="text-[10.5px] text-zinc-500">Sync ID: {accountLabel}</p>
+                    )}
                   </div>
                   <span className="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 text-[10px] font-semibold border border-emerald-800">
-                    Verified Active
+                    Authenticated
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between py-1 text-xs">
+                  <span className="text-zinc-300">Cloud Sync Status</span>
+                  <span
+                    className={`font-medium flex items-center gap-1.5 ${
+                      syncStatus === 'error'
+                        ? 'text-red-400'
+                        : syncStatus === 'connected'
+                        ? 'text-emerald-400'
+                        : syncStatus === 'syncing'
+                        ? 'text-amber-400'
+                        : 'text-zinc-400'
+                    }`}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        syncStatus === 'error'
+                          ? 'bg-red-500'
+                          : syncStatus === 'connected'
+                          ? 'bg-emerald-500'
+                          : syncStatus === 'syncing'
+                          ? 'bg-amber-400'
+                          : 'bg-zinc-500'
+                      }`}
+                    ></span>
+                    <span>
+                      {syncStatus === 'error'
+                        ? 'Sync Error'
+                        : syncStatus === 'connected'
+                        ? pendingSyncCount > 0
+                          ? `Syncing (${pendingSyncCount} pending)`
+                          : 'Up to Date'
+                        : syncStatus === 'syncing'
+                        ? 'Syncing...'
+                        : `Offline (${pendingSyncCount} queued)`}
+                    </span>
                   </span>
                 </div>
 
@@ -1138,14 +1226,21 @@ export const Dashboard: React.FC<DashboardProps> = ({
                   <span className="text-zinc-300">Data Persistence</span>
                   <span className="text-emerald-400 font-medium flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    <span>Permanent IndexedDB</span>
+                    <span>IndexedDB + Cloud Firestore</span>
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between py-1 text-xs">
-                  <span className="text-zinc-300">Security Encryption</span>
-                  <span className="text-emerald-400 font-mono font-semibold">256-bit AES Local</span>
-                </div>
+                <button
+                  type="button"
+                  onClick={handleForceSync}
+                  disabled={isSyncingCloud}
+                  className="w-full py-2 px-3 rounded-xl bg-sky-950/50 hover:bg-sky-900/50 border border-sky-800/60 text-sky-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  <span className={`material-symbols-outlined text-[16px] ${isSyncingCloud ? 'animate-spin' : ''}`}>
+                    sync
+                  </span>
+                  <span>{isSyncingCloud ? 'Syncing with Cloud...' : 'Sync Now Across Devices'}</span>
+                </button>
 
                 <div className="flex items-center justify-between py-1 text-xs">
                   <span className="text-zinc-300">Total Records Stored</span>
@@ -1185,7 +1280,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
                               return;
                             }
                             if (window.confirm(`Restore backup with ${json.customers.length} parties and ${json.transactions.length} transactions?`)) {
-                              await restoreDatabaseFromJSON(merchantId, json);
+                              await restoreDatabaseFromJSON(ownerUid, json);
                               alert('Backup restored successfully and synced to cloud!');
                             }
                           } catch (err) {

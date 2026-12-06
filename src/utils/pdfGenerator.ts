@@ -3,7 +3,7 @@ import autoTable from 'jspdf-autotable';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
-import type { Customer, Transaction } from '../db';
+import { getLocalDateString, type Customer, type Transaction } from '../db';
 
 export async function generateCustomerStatementPDF(
   customer: Customer,
@@ -226,7 +226,7 @@ export async function generateCustomerStatementPDF(
     );
 
     const sanitizedName = customer.name.replace(/[^a-zA-Z0-9]/g, '_');
-    const fileName = `Statement_${sanitizedName}_${new Date().toISOString().split('T')[0]}.pdf`;
+    const fileName = `Statement_${sanitizedName}_${getLocalDateString()}.pdf`;
 
     if (Capacitor.isNativePlatform()) {
       // Native Android / iOS save and share

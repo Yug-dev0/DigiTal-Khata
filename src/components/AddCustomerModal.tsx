@@ -1,25 +1,36 @@
-import React, { useState } from 'react';
-import { addCustomerSynced, updateCustomerSynced, type Customer } from '../db';
+import React, { useState, useEffect } from 'react';
+import { addCustomerSynced, updateCustomerSynced, deleteCustomerSynced, type Customer } from '../db';
 
 interface AddCustomerModalProps {
   isOpen: boolean;
-  merchantId: string;
+  ownerUid: string;
   onClose: () => void;
   onSuccess: (newCustomerId: number) => void;
+  onDelete?: (deletedCustomerId: number) => void;
   initialData?: Customer | null;
 }
 
 export const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
   isOpen,
-  merchantId,
+  ownerUid,
   onClose,
   onSuccess,
+  onDelete,
   initialData
 }) => {
-  const [name, setName] = useState(initialData?.name || '');
-  const [address, setAddress] = useState(initialData?.address || '');
-  const [notes, setNotes] = useState(initialData?.notes || '');
+  const [name, setName] = useState('');
+  const [address, setAddress] = useState('');
+  const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setName(initialData?.name || '');
+      setAddress(initialData?.address || '');
+      setNotes(initialData?.notes || '');
+    }
+  }, [isOpen, initialData]);
 
   if (!isOpen) return null;
 
@@ -31,7 +42,7 @@ export const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
     try {
       const now = new Date().toISOString();
       if (initialData?.id) {
-        await updateCustomerSynced(merchantId, initialData.id, {
+        await updateCustomerSynced(ownerUid, initialData.id, {
           name: name.trim(),
           phone: initialData.phone || '',
           address: address.trim(),
@@ -40,7 +51,7 @@ export const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
         });
         onSuccess(initialData.id);
       } else {
-        const id = await addCustomerSynced(merchantId, {
+        const id = await addCustomerSynced(ownerUid, {
           name: name.trim(),
           phone: '',
           address: address.trim(),
@@ -53,8 +64,29 @@ export const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
       onClose();
     } catch (err) {
       console.error('Failed to save customer', err);
+      alert('Failed to save customer profile. Please try again.');
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleDeleteProfile = async () => {
+    if (!initialData?.id) return;
+    const ok = window.confirm(
+      `Remove "${initialData.name}" and all of their transactions?\n\nThis will delete the full profile across all your synced devices.`
+    );
+    if (!ok) return;
+
+    setIsDeleting(true);
+    try {
+      await deleteCustomerSynced(ownerUid, initialData.id);
+      onDelete?.(initialData.id);
+      onClose();
+    } catch (err) {
+      console.error('Failed to delete customer profile', err);
+      alert('Failed to delete customer profile. Please try again.');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -133,19 +165,34 @@ export const AddCustomerModal: React.FC<AddCustomerModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="w-1/3 py-2.5 rounded-xl bg-zinc-900 border border-[#27272a] text-zinc-300 text-xs font-semibold hover:bg-zinc-800 transition-colors cursor-pointer"
+              disabled={isSubmitting || isDeleting}
+              className="w-1/3 py-2.5 rounded-xl bg-zinc-900 border border-[#27272a] text-zinc-300 text-xs font-semibold hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
-              disabled={isSubmitting || !name.trim()}
+              disabled={isSubmitting || isDeleting || !name.trim()}
               className="w-2/3 py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-black font-bold text-xs transition-all shadow-lg flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
             >
               <span className="material-symbols-outlined text-[16px]">check</span>
               <span>{initialData ? 'Save Changes' : 'Create Profile'}</span>
             </button>
           </div>
+
+          {initialData?.id && (
+            <div className="pt-2 border-t border-[#27272a]">
+              <button
+                type="button"
+                onClick={handleDeleteProfile}
+                disabled={isSubmitting || isDeleting}
+                className="w-full py-2.5 rounded-xl bg-red-950/40 hover:bg-red-900/40 border border-red-800/60 text-red-400 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[16px]">delete_forever</span>
+                <span>{isDeleting ? 'Removing Profile...' : 'Remove Full Profile & All Entries'}</span>
+              </button>
+            </div>
+          )}
         </form>
       </div>
     </div>
